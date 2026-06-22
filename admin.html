@@ -498,51 +498,11 @@ return;
 loadData();
 
 }
-
 function exportExcel(){
 
-const rows =
-allData.map(item=>({
-
-"نام":
-item.full_name,
-
-"موبایل":
-item.mobile_number,
-
-"کد ملی":
-item.national_code,
-
-"فروشگاه":
-item.shop_name,
-
-"وضعیت":
-item.status,
-
-"تاریخ ثبت":
-item.created_at
-
-}));
-
-const worksheet =
-XLSX.utils.json_to_sheet(rows);
-
-const workbook =
-XLSX.utils.book_new();
-
-XLSX.utils.book_append_sheet(
-workbook,
-worksheet,
-"Merchants"
-);
-
-XLSX.writeFile(
-workbook,
-"merchants.xlsx"
-);
+const rows = allData.map(item => ({
 
 }
-
 </script>
 
 </body>
