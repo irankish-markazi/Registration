@@ -446,6 +446,13 @@ class="bg-red-600 text-white px-3 py-2 rounded-xl">
 رد
 
 </button>
+<button
+onclick="deleteRecord(${item.id})"
+class="bg-red-800 text-white px-3 py-2 rounded-xl">
+
+حذف
+
+</button>
 
 ${item.national_card_image ?
 
@@ -494,6 +501,99 @@ alert(
 return;
 
 }
+
+loadData();
+
+}
+  async function deleteRecord(id){
+
+if(
+!confirm(
+"آیا از حذف این رکورد مطمئن هستید؟"
+)
+){
+return;
+}
+
+const { error } =
+await db
+.from("national_cards")
+.delete()
+.eq("id",id);
+
+if(error){
+
+alert(
+"خطا در حذف: " +
+error.message
+);
+
+return;
+
+}
+
+alert("رکورد حذف شد");
+
+loadData();
+
+}
+  async function deleteRecord(id){
+
+if(
+!confirm(
+"آیا از حذف این رکورد مطمئن هستید؟"
+)
+){
+return;
+}
+
+const record =
+allData.find(
+x=>x.id===id
+);
+
+if(record?.national_card_image){
+
+try{
+
+const url =
+record.national_card_image;
+
+const fileName =
+decodeURIComponent(
+url.split("/").pop()
+);
+
+await db.storage
+.from("national-cards")
+.remove([fileName]);
+
+}catch(e){
+
+console.log(e);
+
+}
+
+}
+
+const { error } =
+await db
+.from("national_cards")
+.delete()
+.eq("id",id);
+
+if(error){
+
+alert(
+"خطا: " +
+error.message
+);
+
+return;
+
+}
+
+alert("رکورد حذف شد");
 
 loadData();
 
