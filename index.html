@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,31 +14,20 @@
 href="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css">
 
 <script src="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js"></script>
-<div class="max-w-3xl mx-auto p-4">
-  <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
-
-    <div class="bg-green-600 text-white p-6 text-center">
-      <h1 class="text-3xl font-bold">ثبت درخواست کارتخوان</h1>
-      <p class="mt-2 text-sm">
-        لطفاً اطلاعات را با دقت وارد نمایید
-      </p>
-    </div>
-
-    <div class="p-6">
-      <!-- فرم -->
-    </div>
-
-  </div>
-</div>
 
 <style>
+
+body{
+background:#f3f4f6;
+}
+
 .input{
 width:100%;
 padding:14px;
 border:1px solid #d1d5db;
 border-radius:14px;
 margin-bottom:12px;
-transition:all .2s;
+transition:.2s;
 background:#fff;
 }
 
@@ -46,24 +36,35 @@ outline:none;
 border-color:#16a34a;
 box-shadow:0 0 0 4px rgba(22,163,74,.15);
 }
+
 </style>
 
 </head>
-<body class="bg-gray-100">
 
-<div class="max-w-2xl mx-auto p-4">
+<body>
 
-<div class="bg-white p-5 rounded-2xl shadow">
+<div class="max-w-3xl mx-auto p-4">
 
-<h1 class="text-center text-2xl font-bold mb-5">
-فرم ثبت نام
+<div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+
+<div class="bg-green-600 text-white p-6 text-center">
+<h1 class="text-3xl font-bold">
+ثبت درخواست کارتخوان
 </h1>
+
+<p class="mt-2 text-sm">
+لطفاً اطلاعات را با دقت وارد نمایید
+</p>
+</div>
+
+<div class="p-6">
 
 <input id="full_name" class="input" placeholder="نام و نام خانوادگی">
 
 <input id="national_code" class="input" placeholder="کد ملی">
 
-<input id="birth_date"
+<input
+id="birth_date"
 data-jdp
 class="input"
 placeholder="تاریخ تولد">
@@ -106,21 +107,30 @@ placeholder="آدرس فروشگاه"></textarea>
 
 <input id="marketer" class="input" placeholder="نام بازاریاب">
 
-<label class="block mb-2">
+<label class="block mb-2 font-bold">
 تصویر کارت ملی
 </label>
 
-<input type="file" id="national_card" class="input">
+<input
+type="file"
+id="national_card"
+accept="image/*"
+class="input">
 
 <button
 onclick="submitForm()"
-class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-bold transition">
+class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-bold">
+
 ثبت اطلاعات
+
 </button>
 
-<p id="msg" class="text-center mt-4"></p>
+<p id="msg" class="text-center mt-4 font-bold"></p>
 
 </div>
+
+</div>
+
 </div>
 
 <script>
@@ -135,10 +145,24 @@ const SUPABASE_KEY =
 
 const { createClient } = supabase;
 
-const db = createClient(
+const db =
+createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
+
+function faToEn(str=""){
+
+const map={
+'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4',
+'۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
+'٠':'0','١':'1','٢':'2','٣':'3','٤':'4',
+'٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'
+};
+
+return str.replace(/[۰-۹٠-٩]/g,m=>map[m]);
+
+}
 
 function validNationalCode(code){
 
@@ -149,74 +173,199 @@ let sum=0;
 
 for(let i=0;i<9;i++){
 
-sum+=parseInt(code.charAt(i))*(10-i);
+sum+=parseInt(code[i])*(10-i);
 
 }
 
 let r=sum%11;
 
-let c=parseInt(code.charAt(9));
+let c=parseInt(code[9]);
 
-return(
+return (
 (r<2 && c===r) ||
 (r>=2 && c===11-r)
 );
 
 }
 
-async function submitForm(){
+async function compressImage(file){
 
-const msg=document.getElementById("msg");
+return new Promise(resolve=>{
 
-msg.innerHTML="در حال ثبت...";
+const reader=new FileReader();
 
-const nationalCode=
-document.getElementById("national_code").value.trim();
+reader.onload=e=>{
+
+const img=new Image();
+
+img.onload=()=>{
+
+let width=img.width;
+let height=img.height;
+
+if(width>1200){
+
+height=
+height*(1200/width);
+
+width=1200;
+
+}
+
+const canvas=
+document.createElement("canvas");
+
+canvas.width=width;
+canvas.height=height;
+
+const ctx=
+canvas.getContext("2d");
+
+ctx.drawImage(
+img,
+0,
+0,
+width,
+height
+);
+
+canvas.toBlob(
+
+blob=>{
+
+resolve(
+new File(
+[blob],
+file.name,
+{
+type:"image/jpeg"
+}
+)
+);
+
+},
+
+"image/jpeg",
+0.75
+
+);
+
+};
+
+img.src=e.target.result;
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+}
+  async function submitForm(){
+
+const msg =
+document.getElementById("msg");
+
+msg.innerHTML =
+"در حال بررسی اطلاعات...";
+
+const nationalCode =
+faToEn(
+document.getElementById(
+"national_code"
+).value.trim()
+);
 
 if(!validNationalCode(nationalCode)){
 
-msg.innerHTML="کد ملی معتبر نیست";
+msg.innerHTML =
+"❌ کد ملی معتبر نیست";
 
 return;
 
 }
 
-const postalCode=
-document.getElementById("postal_code").value.trim();
+const postalCode =
+faToEn(
+document.getElementById(
+"postal_code"
+).value.trim()
+);
 
-if(postalCode.length!==10){
+if(
+postalCode &&
+postalCode.length !== 10
+){
 
-msg.innerHTML="کد پستی باید 10 رقم باشد";
+msg.innerHTML =
+"❌ کد پستی باید 10 رقم باشد";
 
 return;
 
 }
 
-let imageUrl="";
+let imageUrl = "";
 
-const file=
-document.getElementById("national_card").files[0];
+const file =
+document.getElementById(
+"national_card"
+).files[0];
 
 if(file){
 
-const fileName=
-Date.now()+"_"+file.name;
+if(
+file.size >
+20 * 1024 * 1024
+){
 
-const { error:uploadError }=
-await db.storage
-.from("national-cards")
-.upload(fileName,file);
-
-if(uploadError){
-
-msg.innerHTML=
-"خطا در آپلود تصویر";
+msg.innerHTML =
+"❌ حجم تصویر بیشتر از 20 مگابایت است";
 
 return;
 
 }
 
-imageUrl=
+msg.innerHTML =
+"در حال آماده سازی تصویر...";
+
+const uploadFile =
+await compressImage(file);
+
+const fileName =
+Date.now() +
+"_" +
+uploadFile.name;
+
+msg.innerHTML =
+"در حال آپلود تصویر...";
+
+const {
+error:uploadError
+} =
+await db.storage
+.from("national-cards")
+.upload(
+fileName,
+uploadFile,
+{
+upsert:true
+}
+);
+
+if(uploadError){
+
+console.log(uploadError);
+
+msg.innerHTML =
+"❌ خطا در آپلود تصویر: "
++
+uploadError.message;
+
+return;
+
+}
+
+imageUrl =
 db.storage
 .from("national-cards")
 .getPublicUrl(fileName)
@@ -224,64 +373,107 @@ db.storage
 
 }
 
-const { error }=
+msg.innerHTML =
+"در حال ذخیره اطلاعات...";
+
+const { error } =
 await db
 .from("national_cards")
 .insert([{
 
 full_name:
-document.getElementById("full_name").value,
+document.getElementById(
+"full_name"
+).value,
 
 national_code:
 nationalCode,
 
 birth_date:
-document.getElementById("birth_date").value,
+document.getElementById(
+"birth_date"
+).value,
 
 mobile_number:
-document.getElementById("mobile_number").value,
+faToEn(
+document.getElementById(
+"mobile_number"
+).value
+),
 
 phone_number:
-document.getElementById("phone_number").value,
+faToEn(
+document.getElementById(
+"phone_number"
+).value
+),
 
 shop_name:
-document.getElementById("shop_name").value,
+document.getElementById(
+"shop_name"
+).value,
 
 business_type:
-document.getElementById("business_type").value,
+document.getElementById(
+"business_type"
+).value,
 
 device_type:
-document.getElementById("device_type").value,
+document.getElementById(
+"device_type"
+).value,
 
 postal_code:
 postalCode,
 
 tax_code:
-document.getElementById("tax_code").value,
+document.getElementById(
+"tax_code"
+).value,
 
 main_bank_name:
-document.getElementById("main_bank_name").value,
+document.getElementById(
+"main_bank_name"
+).value,
 
 main_sheba:
-document.getElementById("main_sheba").value,
+faToEn(
+document.getElementById(
+"main_sheba"
+).value
+),
 
 main_branch_name:
-document.getElementById("main_branch_name").value,
+document.getElementById(
+"main_branch_name"
+).value,
 
 shop_address:
-document.getElementById("shop_address").value,
+document.getElementById(
+"shop_address"
+).value,
 
 backup_sheba:
-document.getElementById("backup_sheba").value,
+faToEn(
+document.getElementById(
+"backup_sheba"
+).value
+),
 
 backup_bank_name:
-document.getElementById("backup_bank_name").value,
+document.getElementById(
+"backup_bank_name"
+).value,
 
 referrer_name:
-document.getElementById("referrer_name").value,
+document.getElementById(
+"referrer_name"
+).value,
 
 marketer:
-document.getElementById("marketer").value,
+document.getElementById(
+"marketer"
+).value,
 
 national_card_image:
 imageUrl,
@@ -292,26 +484,42 @@ status:"جدید"
 
 if(error){
 
-console.log(error);
+console.error(error);
 
-msg.innerHTML=
-"❌ خطا: "+error.message;
+msg.innerHTML =
+"❌ خطا: " +
+error.message;
 
 return;
 
 }
 
-msg.innerHTML=
+msg.innerHTML =
 "✅ اطلاعات با موفقیت ثبت شد";
 
 document
-.querySelectorAll("input,textarea")
-.forEach(x=>{
+.querySelectorAll(
+"input,textarea,select"
+)
+.forEach(el=>{
 
-if(x.type!=="file")
-x.value="";
+if(el.type==="file"){
+
+el.value="";
+
+}else{
+
+el.value="";
+
+}
 
 });
+
+setTimeout(()=>{
+
+msg.innerHTML="";
+
+},5000);
 
 }
 
